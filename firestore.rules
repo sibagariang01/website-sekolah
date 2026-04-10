@@ -1,0 +1,158 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required)
+    //   - name: string
+    //   - role: string (enum: ['admin', 'supervisor'])
+    //
+    // Collection: rooms
+    // Fields:
+    //   - name: string (required)
+    //   - supervisorId: string (required)
+    //
+    // Collection: items
+    // Fields:
+    //   - roomId: string (required)
+    //   - name: string (required)
+    //   - purchaseYear: number (required)
+    //   - specification: string
+    //   - status: string (enum: ['pending', 'approved', 'rejected'])
+    //   - adminRemarks: string
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email.lower() == "josraisibagariang01@gmail.com" ||
+         request.auth.token.email.lower() == "josrai@smkn1sorkam.sch.id" ||
+         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'));
+    }
+
+    match /system/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /_connection_test_/{docId} {
+      allow read: if true;
+    }
+
+    function isSupervisor() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'supervisor';
+    }
+
+    function isRoomSupervisor(roomId) {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/rooms/$(roomId)).data.supervisorId == request.auth.uid;
+    }
+
+    // Rules for Users
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == userId || 
+        isAdmin() || 
+        (resource != null && resource.data.email == request.auth.token.email)
+      );
+      allow create: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && 
+                    (request.resource.data.role == 'supervisor' || 
+                     request.auth.token.email == "josraisibagariang01@gmail.com" ||
+                     request.auth.token.email == "josrai@smkn1sorkam.sch.id"));
+      allow update: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && 
+                    request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin() || (isAuthenticated() && resource != null && resource.data.email == request.auth.token.email);
+    }
+
+    // Rules for Rooms
+    match /rooms/{roomId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Rules for Items
+    match /items/{itemId} {
+      allow read: if isAuthenticated() || (resource.data.status == 'approved');
+      allow create: if isAdmin() || (isSupervisor() && isRoomSupervisor(request.resource.data.roomId) && request.resource.data.status == 'pending');
+      allow update: if isAdmin() || (isSupervisor() && isRoomSupervisor(resource.data.roomId) && request.resource.data.status == 'pending');
+      allow delete: if isAdmin() || (isSupervisor() && isRoomSupervisor(resource.data.roomId) && resource.data.status != 'approved');
+    }
+
+    // Rules for Borrowings
+    match /borrowings/{borrowingId} {
+      allow read: if true;
+      allow create: if isAdmin() || (isSupervisor() && isRoomSupervisor(request.resource.data.roomId));
+      allow update: if isAdmin() || 
+                    (isSupervisor() && isRoomSupervisor(resource.data.roomId)) ||
+                    (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['borrowSignature', 'returnSignature']));
+      allow delete: if isAdmin() || (isSupervisor() && isRoomSupervisor(resource.data.roomId));
+    }
+
+    // Rules for School Profile
+    match /school_profile/{profileId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Rules for Staff
+    match /staff/{staffId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Rules for Functionaries
+    match /functionaries/{funcId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Rules for News
+    match /news/{newsId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Rules for Articles
+    match /articles/{articleId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Rules for Gallery
+    match /gallery/{photoId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Rules for Complaints
+    match /complaints/{complaintId} {
+      allow read: if isAdmin();
+      allow create: if true;
+      allow update, delete: if isAdmin();
+    }
+
+    // Rules for Contact Info
+    match /contact_info/{contactId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Rules for Settings
+    match /settings/{settingId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

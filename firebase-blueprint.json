@@ -1,0 +1,204 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User account information including role",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "supervisor"] },
+        "jabatan": { "type": "string" },
+        "password": { "type": "string" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "School room or area",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "supervisorId": { "type": "string", "description": "UID of the supervisor user" }
+      },
+      "required": ["name", "supervisorId"]
+    },
+    "Item": {
+      "title": "Item",
+      "description": "Inventory item in a room",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "roomId": { "type": "string" },
+        "name": { "type": "string" },
+        "purchaseYear": { "type": "integer" },
+        "specification": { "type": "string" },
+        "condition": { "type": "string", "enum": ["baik", "rusak ringan", "rusak sedang", "rusak berat"] }
+      },
+      "required": ["roomId", "name", "purchaseYear", "condition"]
+    },
+    "Borrowing": {
+      "title": "Borrowing",
+      "description": "Inventory borrowing record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "itemId": { "type": "string" },
+        "roomId": { "type": "string" },
+        "itemName": { "type": "string" },
+        "borrowDate": { "type": "string", "format": "date-time" },
+        "purpose": { "type": "string" },
+        "borrowerName": { "type": "string" },
+        "returnDate": { "type": "string", "format": "date-time" },
+        "remarks": { "type": "string" },
+        "status": { "type": "string", "enum": ["belum", "sudah"] }
+      },
+      "required": ["itemName", "borrowDate", "purpose", "borrowerName", "roomId", "status"]
+    },
+    "SchoolProfile": {
+      "title": "School Profile",
+      "description": "History, Vision, Mission, etc.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "type": { "type": "string", "enum": ["history", "vision_mission", "profile"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "type"]
+    },
+    "Staff": {
+      "title": "Staff",
+      "description": "Teachers and TU staff",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "nip": { "type": "string" },
+        "role": { "type": "string", "enum": ["guru", "tu"] },
+        "subject": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "order": { "type": "integer" }
+      },
+      "required": ["name", "role"]
+    },
+    "Functionary": {
+      "title": "Functionary",
+      "description": "School officials/functionaries",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "position": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "order": { "type": "integer" }
+      },
+      "required": ["name", "position"]
+    },
+    "News": {
+      "title": "News",
+      "description": "News and events",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "imageUrl": { "type": "string" },
+        "author": { "type": "string" }
+      },
+      "required": ["title", "content", "date"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Written works/articles",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "author": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "category": { "type": "string" }
+      },
+      "required": ["title", "content", "author", "date"]
+    },
+    "Gallery": {
+      "title": "Gallery",
+      "description": "Event photos",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "description": { "type": "string" }
+      },
+      "required": ["title", "imageUrl", "date"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Contact and complaints from visitors",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["new", "read", "replied"] }
+      },
+      "required": ["name", "message", "date"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/rooms/{roomId}": {
+      "schema": "Room",
+      "description": "List of rooms"
+    },
+    "/items/{itemId}": {
+      "schema": "Item",
+      "description": "Inventory items"
+    },
+    "/borrowings/{borrowingId}": {
+      "schema": "Borrowing",
+      "description": "Borrowing records"
+    },
+    "/school_profile/{profileId}": {
+      "schema": "SchoolProfile",
+      "description": "School history and profile"
+    },
+    "/staff/{staffId}": {
+      "schema": "Staff",
+      "description": "Teachers and TU staff"
+    },
+    "/functionaries/{funcId}": {
+      "schema": "Functionary",
+      "description": "School officials"
+    },
+    "/news/{newsId}": {
+      "schema": "News",
+      "description": "News and events"
+    },
+    "/articles/{articleId}": {
+      "schema": "Article",
+      "description": "Written works"
+    },
+    "/gallery/{photoId}": {
+      "schema": "Gallery",
+      "description": "Event photos"
+    },
+    "/complaints/{complaintId}": {
+      "schema": "Complaint",
+      "description": "Contact and complaints"
+    }
+  }
+}
